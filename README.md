@@ -33,14 +33,14 @@ We compare a no-RAG baseline with a RAG system on Turkish legal question answeri
 | Test (frozen) | `data/Questions_test80.csv` | 80 | 60 | 10 | 10 |
 
 ## Experiments
-| Step | Notebook | What we ran | Output |
-|---|---|---|---|
-| 1. Pilot | `notebooks/Baseline.ipynb`, `notebooks/Baseline_vs_RAG.ipynb` | Qwen2.5-1.5B, baseline and RAG, 20 questions | `results/pilot/` |
-| 2. Mid-project | `notebooks/nlpmidtermproject.ipynb` | Qwen3-8B, baseline and RAG (512 characters, top 2) | shown in the notebook |
-| 3. Instruction | `notebooks/instructionablation_.ipynb` | baseline and RAG with the instruction | `results/dev/instruction_ablation.xlsx` |
-| 4. More context | `notebooks/topk_chuncksize_ablation.ipynb` | 1024/top 2, 512/top 3, 1024/top 3 | `results/dev/instruction_ablation_extended.xlsx` |
-| 5. Split by article | `notebooks/rag_article_chunking.ipynb` | article chunks, with and without the instruction | shown in the notebook |
-| 6. Final test | `notebooks/final_test_run.ipynb` | the two final systems, 80 questions | `results/test/final_test_answers.xlsx` |
+| Step | Committed | Notebook | What we ran | Output |
+|---|---|---|---|---|
+| 1. Pilot | 10–11 Nov 2026 | `notebooks/Baseline.ipynb`, `notebooks/Baseline_vs_RAG.ipynb` | Qwen2.5-1.5B, baseline and RAG, 20 questions | `results/pilot/` |
+| 2. Mid-project | 24 Nov 2026 | `notebooks/nlpmidtermproject.ipynb` | Qwen3-8B, baseline and RAG (512 characters, top 2) | shown in the notebook |
+| 3. Instruction | 1 Dec 2026 | `notebooks/instructionablation_.ipynb` | baseline and RAG with the instruction | `results/dev/instruction_ablation.xlsx` |
+| 4. More context | 6 Dec 2026 | `notebooks/topk_chuncksize_ablation.ipynb` | 1024/top 2, 512/top 3, 1024/top 3 | `results/dev/instruction_ablation_extended.xlsx` |
+| 5. Split by article | 16 Dec 2026 | `notebooks/rag_article_chunking.ipynb` | article chunks, with and without the instruction | shown in the notebook |
+| 6. Final test | 21 Dec 2026 | `notebooks/final_test_run.ipynb` | the two final systems, 80 questions | `results/test/final_test_answers.xlsx` |
 
 Steps 2 to 5 use the 40 dev questions (9 systems).
 
@@ -67,3 +67,8 @@ The notebooks install the latest library versions, so small differences are poss
 
 ## Evaluation
 `evaluation/kvkk_degerlendirme.py` has the retrieval check, the LLM judge (Gemini 3.5 Flash-Lite, temperature 0) and the metrics. The two notebooks in `evaluation/` run it in Colab. To score new answers, set `GEMINI_API_KEY`; never commit the key.
+
+## Repository maintenance
+On 22 December 2026 we moved the files into folders, updated this README and added the scripts for the main results table. Because of the move, GitHub shows a new date next to these files. The contents of the existing notebooks, data and result files did not change.
+
+The original dates and all earlier work are in the [commit history](https://github.com/CSE654-Team06-NLPhi/legal-rag-project/commits/main). The repository before the maintenance is [here](https://github.com/CSE654-Team06-NLPhi/legal-rag-project/tree/2bfc6b0).
