@@ -1,0 +1,7 @@
+# For reproduce.sh (tested with Python 3.12)
+pandas==3.1.2
+numpy==2.5.5
+openpyxl==3.1.5
+pypdf==7.4.2
+matplotlib==3.11.2
+requests==2.34.2

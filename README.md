@@ -1,33 +1,74 @@
 # Legal RAG Project: RAG vs. no-RAG on KVKK
 
 **Course:** CSE 654 Natural Language Processing
-**Team:** Team06 NLPhi (Ceyda Nur Uçan Adıgüzel, Berfin Kösemen, Cansu Künar)
+**Team:** Team 06 NLPhi (Ceyda Nur Uçan Adıgüzel, Berfin Kösemen, Cansu Künar)
 
 ## Goal
 We compare a no-RAG baseline with a RAG system on Turkish legal question answering, using the Turkish Personal Data Protection Law (KVKK, No. 6698). We test whether RAG helps the model **answer**, **refuse** (when the law does not cover the question) and **correct false premises**.
 
-## Models
-- **LLM:** Qwen/Qwen3-8B (4-bit NF4, thinking mode off, greedy decoding, max 512 new tokens)
-- **Embedding:** BAAI/bge-m3
-- **Vector database:** ChromaDB
+## Final systems (test set)
+| | Baseline | RAG |
+|---|---|---|
+| Name in the files | `baseline_inst` | `inst_madde` |
+| Model | Qwen/Qwen3-8B, 4-bit NF4, thinking off | same |
+| Prompt | legal assistant + instruction | same |
+| Decoding | greedy, max 512 new tokens, repetition penalty 1.1 | same |
+| Retrieved text | none | top 2 chunks (BAAI/bge-m3 + ChromaDB) |
 
-## Experiments
-- **Baseline:** the model answers each question directly, with no added context.
-- **RAG:** KVKK.pdf is split into 512-character chunks (64 overlap). The top 2 chunks are added before each question.
-- **The one change:** only the retrieved context. The model, prompt and settings are the same in both conditions.
+**The one change:** only the retrieved text.
+
+**Instruction:** if the law does not answer the question, say so; if the question has a wrong assumption, correct it first.
+
+**Chunks:** the law is split by article (57 chunks). Long articles are split at paragraph boundaries, with a target of 1500 characters. Every chunk starts with the law, section, article number and title.
 
 ## Data
-- **Knowledge source:** KVKK No. 6698, consolidated text including Law 7499 (mevzuat.gov.tr)
-- **Questions:** 120 team-authored Turkish questions: 40 dev, 80 frozen test
+- **Knowledge source:** KVKK No. 6698, consolidated text including Law 7499. Official legislation, free to reuse (FSEK Art. 31).
+  - Official text: [KVKK on mevzuat.gov.tr](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6698&MevzuatTur=1&MevzuatTertip=5)
+  - The copy we used (downloaded 11 November 2026): [`data/KVKK.pdf`](data/KVKK.pdf)
+- **Questions:** 120 team-authored Turkish questions. No training set.
 
-## How to run
-1. Open the notebook in Google Colab and set the runtime to **T4 GPU**.
-2. Run all cells.
-3. When asked, upload `Questions(in).csv` and `KVKK.pdf`.
+| Split | File | Total | Answer | Refuse | Correct |
+|---|---|---|---|---|---|
+| Dev | `data/Questions(in).csv` | 40 | 26 | 7 | 7 |
+| Test (frozen) | `data/Questions_test80.csv` | 80 | 60 | 10 | 10 |
 
-## Output
-- `KVKK_cevaplar_v2_Qwen3_8B_4bit.xlsx`: question, baseline answer, RAG answer, retrieved pages and retrieved text
-- `README_experiment_Qwen3_8B_4bit.txt`: experiment settings
+## Experiments
+| Step | Committed | Notebook | What we ran | Output |
+|---|---|---|---|---|
+| 1. Pilot | 10–11 Nov 2026 | `notebooks/Baseline.ipynb`, `notebooks/Baseline_vs_RAG.ipynb` | Qwen2.5-1.5B, baseline and RAG, 20 questions | `results/pilot/` |
+| 2. Mid-project | 24 Nov 2026 | `notebooks/nlpmidtermproject.ipynb` | Qwen3-8B, baseline and RAG (512 characters, top 2) | shown in the notebook |
+| 3. Instruction | 1 Dec 2026 | `notebooks/instructionablation_.ipynb` | baseline and RAG with the instruction | `results/dev/instruction_ablation.xlsx` |
+| 4. More context | 6 Dec 2026 | `notebooks/topk_chuncksize_ablation.ipynb` | 1024/top 2, 512/top 3, 1024/top 3 | `results/dev/instruction_ablation_extended.xlsx` |
+| 5. Split by article | 16 Dec 2026 | `notebooks/rag_article_chunking.ipynb` | article chunks, with and without the instruction | shown in the notebook |
+| 6. Final test | 21 Dec 2026 | `notebooks/final_test_run.ipynb` | the two final systems, 80 questions | `results/test/final_test_answers.xlsx` |
 
-## Environment
-Google Colab, one T4 GPU (about 9 GB GPU memory used)
+Steps 2 to 5 use the 40 dev questions (9 systems).
+
+## Reproduce the main results table
+No GPU and no API key needed. It uses the saved answers and the saved judge scores.
+
+```bash
+pip install -r requirements.txt && bash reproduce.sh
+```
+
+Output: `results/test/main_results.xlsx` (paired bootstrap, 10,000 resamples, seed 42).
+
+### Files still to add
+The command needs these two files, which are not in the repository yet:
+- `data/KVKK_6698_cevap_anahtari_120_v2.xlsx` (answer key)
+- `results/test/judge_sonuclari.jsonl` (judge scores for the test set)
+
+## Generate the answers again
+1. Open `notebooks/final_test_run.ipynb` in Google Colab and choose a **T4 GPU**.
+2. Run all cells. When asked, upload `data/Questions_test80.csv` and `data/KVKK.pdf`.
+3. The notebook downloads `final_test_answers.xlsx`. The test run took about 42 minutes.
+
+The notebooks install the latest library versions, so small differences are possible. Decoding is greedy, so there is no sampling seed.
+
+## Evaluation
+`evaluation/kvkk_degerlendirme.py` has the retrieval check, the LLM judge (Gemini 3.5 Flash-Lite, temperature 0) and the metrics. The two notebooks in `evaluation/` run it in Colab. To score new answers, set `GEMINI_API_KEY`; never commit the key.
+
+## Repository maintenance
+On 22 December 2026 we moved the files into folders, updated this README and added the scripts for the main results table. Because of the move, GitHub shows a new date next to these files. The contents of the existing notebooks, data and result files did not change.
+
+The original dates and all earlier work are in the [commit history](https://github.com/CSE654-Team06-NLPhi/legal-rag-project/commits/main). The repository before the maintenance is [here](https://github.com/CSE654-Team06-NLPhi/legal-rag-project/tree/2bfc6b0).
