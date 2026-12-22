@@ -39,24 +39,19 @@ We compare a no-RAG baseline with a RAG system on Turkish legal question answeri
 | 2. Mid-project | 24 Nov 2026 | `notebooks/nlpmidtermproject.ipynb` | Qwen3-8B, baseline and RAG (512 characters, top 2) | shown in the notebook |
 | 3. Instruction | 1 Dec 2026 | `notebooks/instructionablation_.ipynb` | baseline and RAG with the instruction | `results/dev/instruction_ablation.xlsx` |
 | 4. More context | 6 Dec 2026 | `notebooks/topk_chuncksize_ablation.ipynb` | 1024/top 2, 512/top 3, 1024/top 3 | `results/dev/instruction_ablation_extended.xlsx` |
-| 5. Split by article | 16 Dec 2026 | `notebooks/rag_article_chunking.ipynb` | article chunks, with and without the instruction | shown in the notebook |
+| 5. Split by article | 16 Dec 2026 | `notebooks/rag_article_chunking.ipynb` | article chunks, with and without the instruction | `results/dev/article_chunking_results.xlsx` |
 | 6. Final test | 21 Dec 2026 | `notebooks/final_test_run.ipynb` | the two final systems, 80 questions | `results/test/final_test_answers.xlsx` |
 
-Steps 2 to 5 use the 40 dev questions (9 systems).
+Steps 2 to 5 use the 40 dev questions (9 systems). Their judge scores are in `results/dev/ablasyon_raporu.xlsx`.
 
 ## Reproduce the main results table
-No GPU and no API key needed. It uses the saved answers and the saved judge scores.
+No GPU and no API key needed. It computes the table again from the saved judge score of each answer (`results/test/test80_raporu.xlsx`).
 
 ```bash
 pip install -r requirements.txt && bash reproduce.sh
 ```
 
-Output: `results/test/main_results.xlsx` (paired bootstrap, 10,000 resamples, seed 42).
-
-### Files still to add
-The command needs these two files, which are not in the repository yet:
-- `data/KVKK_6698_cevap_anahtari_120_v2.xlsx` (answer key)
-- `results/test/judge_sonuclari.jsonl` (judge scores for the test set)
+Output: `results/test/reproduced/main_results.xlsx` (paired bootstrap, 10,000 resamples, seed 42).
 
 ## Generate the answers again
 1. Open `notebooks/final_test_run.ipynb` in Google Colab and choose a **T4 GPU**.
@@ -66,9 +61,16 @@ The command needs these two files, which are not in the repository yet:
 The notebooks install the latest library versions, so small differences are possible. Decoding is greedy, so there is no sampling seed.
 
 ## Evaluation
-`evaluation/kvkk_degerlendirme.py` has the retrieval check, the LLM judge (Gemini 3.5 Flash-Lite, temperature 0) and the metrics. The two notebooks in `evaluation/` run it in Colab. To score new answers, set `GEMINI_API_KEY`; never commit the key.
+`evaluation/kvkk_degerlendirme.py` has the retrieval check, the LLM judge (Gemini 3.5 Flash-Lite, temperature 0) and the metrics. The two notebooks in `evaluation/` run it in Colab. To score new answers, first run `evaluation/prepare_test_answers.py`. Then set `GEMINI_API_KEY`; never commit the key.
+
+**Saved scores**
+| File | Content |
+|---|---|
+| `results/test/test80_raporu.xlsx` | test set: 80 questions, 2 systems |
+| `results/dev/ablasyon_raporu.xlsx` | dev set: 40 questions, 9 systems |
+| `results/dev/uyum.xlsx` | agreement between one human rater and the judge on 40 dev answers |
 
 ## Repository maintenance
-On 22 December 2026 we moved the files into folders, updated this README and added the scripts for the main results table. Because of the move, GitHub shows a new date next to these files. The contents of the existing notebooks, data and result files did not change.
+On 22 December 2026 we moved the files into folders, updated this README and added the scripts for the main results table. Because of the move, GitHub shows a new date next to these files. The contents of the existing notebooks, data and result files did not change. On the same day we added the saved scores and the article chunking answers.
 
 The original dates and all earlier work are in the [commit history](https://github.com/CSE654-Team06-NLPhi/legal-rag-project/commits/main). The repository before the maintenance is [here](https://github.com/CSE654-Team06-NLPhi/legal-rag-project/tree/2bfc6b0).
