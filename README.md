@@ -61,7 +61,15 @@ Output: `results/test/reproduced/main_results.xlsx` (paired bootstrap, 10,000 re
 The notebooks install the latest library versions, so small differences are possible. Decoding is greedy, so there is no sampling seed.
 
 ## Evaluation
-`evaluation/kvkk_degerlendirme.py` has the retrieval check, the LLM judge (Gemini 3.5 Flash-Lite, temperature 0) and the metrics. The two notebooks in `evaluation/` run it in Colab. To score new answers, first run `evaluation/prepare_test_answers.py`. Then set `GEMINI_API_KEY`; never commit the key.
+`evaluation/kvkk_degerlendirme.py` has the retrieval check, the LLM judge (Gemini 3.5 Flash-Lite, temperature 0) and the metrics. The notebooks in `evaluation/` run it in Colab:
+
+| Notebook | Used for |
+|---|---|
+| `evaluation/Degerlendirme_deney.ipynb` | dev set, first evaluation and human check |
+| `evaluation/Degerlendirme.ipynb` | dev set, 40 questions, 9 systems |
+| `evaluation/Degerlendirme_final_test80.ipynb` | test set, 80 questions, 2 final systems |
+
+The last two use the same script, judge model and rubric. To score new test answers, first run `evaluation/prepare_test_answers.py` and rename its output to `KVKK_cevaplar_test80.xlsx`. Then set `GEMINI_API_KEY`; never commit the key.
 
 **Saved scores**
 | File | Content |
@@ -71,6 +79,6 @@ The notebooks install the latest library versions, so small differences are poss
 | `results/dev/uyum.xlsx` | agreement between one human rater and the judge on 40 dev answers |
 
 ## Repository maintenance
-On 22 December 2026 we moved the files into folders, updated this README and added the scripts for the main results table. Because of the move, GitHub shows a new date next to these files. The contents of the existing notebooks, data and result files did not change. On the same day we added the saved scores and the article chunking answers.
+On 22 December 2026 we moved the files into folders, updated this README and added the scripts for the main results table. Because of the move, GitHub shows a new date next to these files. The contents of the existing notebooks, data and result files did not change. On the same day we added the saved scores and the article chunking answers. On 23 December 2026 we added the notebook for the test set evaluation.
 
 The original dates and all earlier work are in the [commit history](https://github.com/CSE654-Team06-NLPhi/legal-rag-project/commits/main). The repository before the maintenance is [here](https://github.com/CSE654-Team06-NLPhi/legal-rag-project/tree/2bfc6b0).
