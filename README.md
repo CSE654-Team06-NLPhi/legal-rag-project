@@ -2,7 +2,7 @@
 
 CSE 654, Team 06 NLPhi: Ceyda Nur Uçan Adıgüzel, Berfin Kösemen, Cansu Künar
 
-**AI use:** Claude was used just before submission to organize this repository. Every earlier step was run in Colab and uploaded manually: [commit history](https://github.com/CSE654-Team06-NLPhi/legal-rag-project/commits/main).
+***All experiments were run in Colab and uploaded manually, step by step ([commit history](https://github.com/CSE654-Team06-NLPhi/legal-rag-project/commits/main)). Claude was used just before submission to organize this repository.***
 
 ## Setup and main results table
 ```bash
